@@ -1,0 +1,24 @@
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash build.sh "${GITHUB_REF_NAME//\//-}"
+        shell: bash
+      - run: ./test/run.ps1 (Get-Item out/*.zip).FullName
+        shell: pwsh
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: gh release create "$GITHUB_REF_NAME" out/*.zip out/*.sha256 --title "$GITHUB_REF_NAME" --generate-notes

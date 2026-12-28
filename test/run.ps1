@@ -1,0 +1,16 @@
+# Unpacks the ZIP, starts everything as a user would and checks that the three find each other.
+# For the build server: it starts Aeri for real.  run.ps1 <zip>
+$ErrorActionPreference = 'Stop'
+$dir = Join-Path $env:RUNNER_TEMP 'aio test'; Expand-Archive $args[0] $dir
+$root = (Get-ChildItem $dir -Directory)[0].FullName
+& cmd /c "`"$root\Start all.cmd`""
+Start-Sleep 25
+$bad = 0
+foreach ($p in 'aeri-automix', 'aeri-wallpaper', 'aeri-room-ambience') { $on = [bool](Get-Process $p -ErrorAction SilentlyContinue); "$p runs: $on"; if (-not $on) { $bad++ } }
+$c = New-Object Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1', 26540); 'Aeri answers the other two: True' } catch { 'Aeri answers the other two: False'; $bad++ }
+Get-Content "$root\*\*.log" -ErrorAction SilentlyContinue
+$before = Get-Content -Raw "$root\Aeri\data\app.ron"; "app.ron: $before"
+if ($before -notmatch 'remote_enabled"?\s*:\s*"1"') { $bad++ }
+& "$root\Wallpaper\aeri-wallpaper.exe" --exit; & "$root\Ambience\aeri-room-ambience.exe" --exit
+Get-Process aeri-automix -ErrorAction SilentlyContinue | Stop-Process -Force
+exit $bad
