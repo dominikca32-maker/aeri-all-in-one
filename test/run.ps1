@@ -1,8 +1,9 @@
 # Unpacks the ZIP, starts everything as a user would and checks that the three find each other.
-# For the build server: it starts Aeri for real.  run.ps1 <zip>
+# For the build server: it starts Aeri for real.  run.ps1 <zip> [folder with OpenGL files, if there is no graphics card]
 $ErrorActionPreference = 'Stop'
 $dir = Join-Path $env:RUNNER_TEMP 'aio test'; Expand-Archive $args[0] $dir
 $root = (Get-ChildItem $dir -Directory)[0].FullName
+if ($args[1]) { Copy-Item "$($args[1])\*.dll" "$root\Aeri" }
 & cmd /c "`"$root\Start all.cmd`""
 Start-Sleep 25
 $bad = 0

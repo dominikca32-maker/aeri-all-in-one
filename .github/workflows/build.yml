@@ -8,22 +8,45 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
-    permissions:
-      contents: write
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - run: bash build.sh "${GITHUB_REF_NAME//\//-}"
         shell: bash
-      - run: ./test/run.ps1 (Get-Item out/*.zip).FullName
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zip
+          path: |
+            out/*.zip
+            out/*.sha256
+      # The server has no graphics card: OpenGL in software, for the test only.
+      - run: |
+          gh release download "$MESA" -R pal1000/mesa-dist-win -p "mesa3d-$MESA-release-msvc.7z" -O mesa.7z
+          echo "$SUM *mesa.7z" | sha256sum -c -
+          7z x mesa.7z -omesa x64/opengl32.dll x64/libgallium_wgl.dll
+        shell: bash
+        env:
+          MESA: "26.3.3"
+          SUM: "13e1eac06eae95235d9fc539479e76249aae620073db2a9f3724c25a4d92f48c"
+      - run: ./test/run.ps1 (Get-Item out/*.zip).FullName mesa/x64
         shell: pwsh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: seen
           path: seen/
-      - name: Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: bash
-        run: gh release create "$GITHUB_REF_NAME" out/*.zip out/*.sha256 --title "$GITHUB_REF_NAME" --generate-notes
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: zip
+      - run: gh release create "$GITHUB_REF_NAME" *.zip *.sha256 --verify-tag --title "Aeri All-in-One ${GITHUB_REF_NAME#v}" --generate-notes
