@@ -39,7 +39,7 @@ To switch it off: **Settings › Connections › Stream Deck** in Aeri. The wall
 
 ## Good to know
 
-- **Already using Aeri?** The wallpaper and the lamps work with the official Aeri too, without the matching transitions. You can download them on their own.
+- **Already using Aeri?** Close it before you start this one, only one of them runs at a time. The wallpaper and the lamps work with the official Aeri too, without the matching transitions. You can download them on their own.
 - **Lamps:** Home Assistant needs its address and an access token. A Nanoleaf needs its power button held once. The steps are in the [Room Ambience README](https://github.com/dominikca32-maker/aeri-room-ambience#start).
 - **Stopping:** close Aeri and your wallpaper is back. The lamps return to their earlier colour and brightness.
 - **Your data:** the wallpaper and the lamps have no account and no server. They talk to Aeri on your PC and to your own lamps, and fetch the cover from the internet. What Aeri itself connects to is in its [privacy notes](https://github.com/grapedjuice/aeri/blob/main/PRIVACY.md).
