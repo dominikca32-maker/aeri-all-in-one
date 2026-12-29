@@ -14,10 +14,18 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+      # Until every part's own release can be read from here.
+      - run: gh release download test-parts -D parts || true
+        shell: bash
       - run: bash build.sh "${GITHUB_REF_NAME//\//-}"
         shell: bash
       - run: ./test/run.ps1 (Get-Item out/*.zip).FullName
         shell: pwsh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seen
+          path: seen/
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash

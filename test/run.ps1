@@ -7,6 +7,10 @@ $root = (Get-ChildItem $dir -Directory)[0].FullName
 Start-Sleep 25
 $bad = 0
 foreach ($p in 'aeri-automix', 'aeri-wallpaper', 'aeri-room-ambience') { $on = [bool](Get-Process $p -ErrorAction SilentlyContinue); "$p runs: $on"; if (-not $on) { $bad++ } }
+New-Item -ItemType Directory -Force seen | Out-Null
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+$b = [Windows.Forms.SystemInformation]::VirtualScreen; $i = New-Object Drawing.Bitmap $b.Width, $b.Height
+[Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size); $i.Save("$PWD\seen\screen.png")
 $c = New-Object Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1', 26540); 'Aeri answers the other two: True' } catch { 'Aeri answers the other two: False'; $bad++ }
 Get-Content "$root\*\*.log" -ErrorAction SilentlyContinue
 $before = Get-Content -Raw "$root\Aeri\data\app.ron"; "app.ron: $before"

@@ -1,4 +1,4 @@
 # folder  repository                                file                     release  sha256
-Aeri      dominikca32-maker/aeri-automix            aeri-automix.exe         TODO     TODO
+Aeri      dominikca32-maker/aeri-automix            aeri-automix.exe         v0.5.1-automix.1 8fcebf202e9938846a6e89ea80d4e586cba02374fbaa9ca5f2b018353ea28ab9
 Wallpaper dominikca32-maker/aeri-wallpaper          aeri-wallpaper.exe       v1.1.0   20b64dcc65b5dca84b968c528c3e8dd649a58230a54d765f768ec5dd4bed2332
 Ambience  dominikca32-maker/aeri-room-ambience      aeri-room-ambience.exe   v1.1.0   d55c6252ad4da55f78f01374f190427cfe311c00b361bc6f5cef9ea53129aea1
