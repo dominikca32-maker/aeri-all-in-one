@@ -3,7 +3,7 @@
 $ErrorActionPreference = 'Stop'
 $dir = Join-Path $env:RUNNER_TEMP 'aio test'; Expand-Archive $args[0] $dir
 $root = (Get-ChildItem $dir -Directory)[0].FullName
-if ($args[1]) { Copy-Item "$($args[1])\*.dll" "$root\Aeri" }
+if ($args[1]) { Copy-Item "$($args[1])\*.dll" "$root\Aeri"; $env:GALLIUM_DRIVER = "llvmpipe" }
 & cmd /c "`"$root\Start all.cmd`""
 Start-Sleep 25
 $bad = 0
@@ -16,7 +16,8 @@ $c = New-Object Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1', 26540); 'Ae
 foreach ($p in 'aeri-wallpaper', 'aeri-room-ambience') {
     $id = (Get-Process $p -ErrorAction SilentlyContinue).Id
     $on = [bool]($id -and (Get-NetTCPConnection -RemotePort 26540 -State Established -ErrorAction SilentlyContinue | Where-Object OwningProcess -in $id)); "$p is connected to Aeri: $on"; if (-not $on) { $bad++ } }
-Get-Content "$root\*\*.log" -ErrorAction SilentlyContinue
+Get-Content "$root\*\*.log", "$root\Aeri\data\*.log" -ErrorAction SilentlyContinue
+Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000, 1001; StartTime = (Get-Date).AddMinutes(-3) } -ErrorAction SilentlyContinue | Where-Object Message -match 'aeri' | Select-Object -First 2 | ForEach-Object Message
 $before = Get-Content -Raw "$root\Aeri\data\app.ron"; "app.ron: $before"
 if ($before -notmatch 'remote_enabled"?\s*:\s*"1"') { $bad++ }
 & "$root\Wallpaper\aeri-wallpaper.exe" --exit; & "$root\Ambience\aeri-room-ambience.exe" --exit
