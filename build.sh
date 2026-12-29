@@ -9,6 +9,6 @@ while read -r folder repo file release sha; do
   [[ -f parts/$file ]] || gh release download "$release" -R "$repo" -p "$file" -D parts
   echo "$sha *parts/$file" | sha256sum -c -
   mkdir -p "out/$name/$folder"; cp "parts/$file" "out/$name/$folder/"
-done < parts.txt
+done < <(tr -d "\r" < parts.txt)
 cp package/*.cmd LICENSE README.md SOURCES.md "out/$name/"
 (cd out && powershell -NoProfile -Command "Compress-Archive '$name' '$name.zip'" && sha256sum "$name.zip" > "$name.zip.sha256")
