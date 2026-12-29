@@ -23,11 +23,17 @@ When two songs are mixed, the desktop and the lamps change over at the same pace
 3. Play a song in Aeri. To get your own library, sign in under **Settings › Account**.
 4. **Desktop:** nothing to set up. Its menu is the bars symbol beside the clock.
 5. **Lamps:** click the lamp symbol beside the clock, choose **Find lamps** and tick yours.
-6. **DJ mixes:** click the disc symbol in Aeri's player bar and switch on **Automix**. It also switches on **Short mix**, which plays about a minute of each song. Switch that off in the same menu to hear songs in full.
+6. **DJ mixes:** Automix is already on in this package, and so is **Short mix**: it plays about a minute of each song. To hear songs in full, click the disc symbol in Aeri's player bar and switch **Short mix** off.
 
 Use only what you like: the wallpaper and the lamps each work without the other, and you can start each program by itself.
 
 Made and tested on Windows 11.
+
+## The look
+
+**On its first start, Aeri here is set up to look like in the pictures:** the bars are on, the background moves with the music, the covers change as a stack. You can change all of it in Aeri's settings, and the package never overwrites your changes.
+
+Want the same look in an Aeri you already have? [The switches and a file to import](https://github.com/dominikca32-maker/aeri-automix#get-this-look) are in the Aeri Automix README.
 
 ## The connection between the programs
 
