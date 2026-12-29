@@ -12,6 +12,9 @@ Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $b = [Windows.Forms.SystemInformation]::VirtualScreen; $i = New-Object Drawing.Bitmap $b.Width, $b.Height
 [Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size); $i.Save("$PWD\seen\screen.png")
 $c = New-Object Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1', 26540); 'Aeri answers the other two: True' } catch { 'Aeri answers the other two: False'; $bad++ }
+foreach ($p in 'aeri-wallpaper', 'aeri-room-ambience') {
+    $id = (Get-Process $p -ErrorAction SilentlyContinue).Id
+    $on = [bool]($id -and (Get-NetTCPConnection -RemotePort 26540 -State Established -ErrorAction SilentlyContinue | Where-Object OwningProcess -in $id)); "$p is connected to Aeri: $on"; if (-not $on) { $bad++ } }
 Get-Content "$root\*\*.log" -ErrorAction SilentlyContinue
 $before = Get-Content -Raw "$root\Aeri\data\app.ron"; "app.ron: $before"
 if ($before -notmatch 'remote_enabled"?\s*:\s*"1"') { $bad++ }
