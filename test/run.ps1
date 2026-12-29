@@ -18,13 +18,13 @@ foreach ($p in 'aeri-wallpaper', 'aeri-room-ambience') {
     $on = [bool]($id -and (Get-NetTCPConnection -RemotePort 26540 -State Established -ErrorAction SilentlyContinue | Where-Object OwningProcess -in $id)); "$p is connected to Aeri: $on"; if (-not $on) { $bad++ } }
 Get-Content "$root\*\*.log", "$root\Aeri\data\*.log" -ErrorAction SilentlyContinue
 Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000, 1001; StartTime = (Get-Date).AddMinutes(-3) } -ErrorAction SilentlyContinue | Where-Object Message -match 'aeri' | Select-Object -First 2 | ForEach-Object Message
-$before = Get-Content -Raw "$root\Aeri\data\app.ron"; "app.ron: $before"
+$before = Get-Content -Raw "$root\Aeri\data\app.ron"; "app.ron: $($before.Length) characters"
 foreach ($k in 'visualizer', 'reactive_bg', 'automix') { if ($before -notmatch """$k""\s*:\s*""1""") { "$k is not on"; $bad++ } }
 if ($before -notmatch 'remote_enabled"?\s*:\s*"1"') { $bad++ }
 & "$root\Wallpaper\aeri-wallpaper.exe" --exit; & "$root\Ambience\aeri-room-ambience.exe" --exit
 Get-Process aeri-automix -ErrorAction SilentlyContinue | Stop-Process -Force
 # As a second start with own settings: they stay.
-Set-Content -NoNewline "$root\Aeri\data\app.ron" '{"remote_enabled": "0"}'
+Start-Sleep 2; [IO.File]::WriteAllText("$root\Aeri\data\app.ron", '{"remote_enabled": "0"}')
 & cmd /c "`"$root\Start all.cmd`""; Start-Sleep 2
 $kept = (Get-Content -Raw "$root\Aeri\data\app.ron") -match '"remote_enabled": "0"'; "own settings stay: $kept"; if (-not $kept) { $bad++ }
 Get-Process aeri-automix, aeri-wallpaper, aeri-room-ambience -ErrorAction SilentlyContinue | Stop-Process -Force
